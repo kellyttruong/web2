@@ -1,12 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Le Grand Jeu</title>
-</head>
-<body>
-    <h1>Le Grand Jeu</h1>
-    
-</body>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Petit Jeu Canvas</title>
+		<link rel="stylesheet" href="css/style.css">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+		<!-- ADD UPDATED SOUNDS -->
+		<audio id="beat">
+			<source src="sounds/beat.mp3" type="audio/mp3">
+		</audio>
+		<audio id="poisson">
+			<source src="sons/fish.mp3" type="audio/mp3">
+		</audio>
+		<audio id="whale">
+			<source src="sons/whale2.mp3" type="audio/mp3">
+		</audio>
+		<audio id="perd">
+			<source src="sounds/rejouer1.mp3" type="audio/mp3">
+    </audio>
+	</head>
+	<body>
+    <section class="hero-image">
+
+		<nav><!--Les flèches touch pour mobile-->
+			<p id="uArrow" class="arrow"></p>
+			<p id="dArrow" class="arrow"></p>
+			<p id="lArrow" class="arrow"></p>
+			<p id="rArrow" class="arrow"></p>
+		</nav>
+		<section id="gameBox">
+		<div class="win">
+			<div class="boitegagnant">
+				<p id="message"></p>
+				<img class="chat"></img>
+			</div>
+			<nav>
+				<a href="https://oceanlegacy.ca/donate/" target="_blank"
+				<button class="navbutton" id="replay">Faire un Don</button>
+				</a>
+			</nav>
+		</div>
+		<script src="js/game.js"></script>
+		</section>
+	</body>
 </html>
