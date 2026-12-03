@@ -20,28 +20,36 @@
 			<source src="sounds/rejouer1.mp3" type="audio/mp3">
     </audio>
 	</head>
-	<body>
-    <section class="hero-image">
 
-		<nav><!--Les flèches touch pour mobile-->
+	<body>
+    <section class="game">
+<!--Les flèches touch pour mobile-->
+		<!-- <nav>
 			<p id="uArrow" class="arrow"></p>
 			<p id="dArrow" class="arrow"></p>
 			<p id="lArrow" class="arrow"></p>
 			<p id="rArrow" class="arrow"></p>
-		</nav>
-		<section id="gameBox">
-		<div class="win">
-			<div class="boitegagnant">
-				<p id="message"></p>
-				<img class="chat"></img>
-			</div>
-			<nav>
-				<a href="https://oceanlegacy.ca/donate/" target="_blank"
-				<button class="navbutton" id="replay">Faire un Don</button>
-				</a>
-			</nav>
-		</div>
-		<script src="./js/game.js"></script>
+		</nav> -->
+
+		<section class="selectcharacter">
+		<h2>Choisis ton personnage</h2>
+			<div class="characters">
+
+				<div class="character1" onclick="selectCharacter(1)">
+					<img src="./img/characterselect/chatblanc.png" alt="character 1">
+				</div>
+
+				<div class="character2" onclick="selectCharacter(2)">
+					<img src="./img/characterselect/chatgris.png" alt="character 2">
+				</div>
+
+				<div class="character3" onclick="selectCharacter(3)">
+					<img src="./img/characterselect/chatnoir.png" alt="character 3">
+				</div>
+
 		</section>
+</section>
+		<script src="./js/game.js"></script>
+		
 	</body>
 </html>
