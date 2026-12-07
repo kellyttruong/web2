@@ -1,6 +1,7 @@
 
+
 h1 {
-    font-family: monospace;
+    font-family: pixelify-sans;
 }
 
 body { 
@@ -70,6 +71,15 @@ height: 100%;
     padding: 2vh;
     margin-bottom: 4vh;
 }
+
+#message {
+    background-color: var(--primary-pink);
+    font-size: larger;
+    font-family: "Chango", sans-serif;
+    text-align: center;
+    border-radius: 3vh;
+    padding: 1.5vh;
+}
 .selectcharacter {
     display: grid;
     grid-template-columns: repeat(3, 3fr);
@@ -110,3 +120,6 @@ h2 {
     border-radius: 10px;
     padding: 20px;
 }
+
+
+

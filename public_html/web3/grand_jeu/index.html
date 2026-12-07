@@ -3,9 +3,11 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Grand Jeu</title>
-		<link rel="stylesheet" href="./css/style.css">
-        
+		<title>Petit Jeu Canvas</title>
+		<link rel="stylesheet" href="css/style.css">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
 		<!-- ADD UPDATED SOUNDS -->
 		<audio id="beat">
 			<source src="sounds/beat.mp3" type="audio/mp3">
@@ -20,36 +22,25 @@
 			<source src="sounds/rejouer1.mp3" type="audio/mp3">
     </audio>
 	</head>
-
 	<body>
-    <section class="game">
-<!--Les flèches touch pour mobile-->
-		<!-- <nav>
+    <section class="hero-image">
+
+		<nav><!--Les flèches touch pour mobile-->
 			<p id="uArrow" class="arrow"></p>
 			<p id="dArrow" class="arrow"></p>
 			<p id="lArrow" class="arrow"></p>
 			<p id="rArrow" class="arrow"></p>
-		</nav> -->
+		</nav>
+		<section id="gameBox">
+		<div class="win">
+			<div class="boitegagnant">
+				<p id="message"></p>
+				<img class="chat"></img>
+			</div>
+		</div>
+		<button type="button" id="replay">Jouer</button>
 
-		<section class="selectcharacter">
-		<h2>Choisis ton personnage</h2>
-			<div class="characters">
-
-				<div class="character1" onclick="selectCharacter(1)">
-					<img src="./img/characterselect/chatblanc.png" alt="character 1">
-				</div>
-
-				<div class="character2" onclick="selectCharacter(2)">
-					<img src="./img/characterselect/chatgris.png" alt="character 2">
-				</div>
-
-				<div class="character3" onclick="selectCharacter(3)">
-					<img src="./img/characterselect/chatnoir.png" alt="character 3">
-				</div>
-
+		<script src="js/game.js"></script>
 		</section>
-</section>
-		<script src="./js/game.js"></script>
-		
 	</body>
 </html>

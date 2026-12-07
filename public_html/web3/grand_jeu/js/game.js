@@ -29,28 +29,39 @@ let goodies_speed = 2;
 let baddies_speed = 2;
 
 let goodies_number = 0;
+let goodieInterval;
+let baddieInterval;
+let baddies = [];
 
 
 /* SPRITES */
 // Image d'arrière-plan
 let bgImage = new Image();
-bgImage.src = "images/background1.png";
+bgImage.src = "";
 
 // Estampe gagnant
 let winImage = new Image();
-winImage.src = "images/tuPerds1.png";
+winImage.src = ""
 
 // Image du joueur
 let playerImage = new Image();
-playerImage.src = "images/joueur.png";
+playerImage.src = "img/game/chatblancvole.png";
+
+// // Image des goodies
+// let goodyImage2 = new Image();
+// goodyImage.src = "img/game/potiondeinvincibilite.png";
+
+// // Image des goodies
+// let goodyImage1 = new Image();
+// goodyImage.src = "img/game/potiondesoin.png";
 
 // Image des goodies
 let goodyImage = new Image();
-goodyImage.src = "images/sardine.png";
+goodyImage.src = "img/game/etoile.png";
 
 // Image des baddies
 let baddieImage = new Image();
-baddieImage.src = "images/baddie.png";
+baddieImage.src = "";
 
 function getRandomIntInclusive(min, max) {
   const minCeiled = Math.ceil(min);
@@ -67,26 +78,25 @@ const init = function () {
     // GOODIES
     goodies = [];
 
-    setInterval(function(){
-        let _pos = goodies.push({ width: 32, height: 32 });
-        
-        let _x = getRandomIntInclusive(canvas.width *.5 ,canvas.width - goodies[_pos-1].width);
-        let _y = getRandomIntInclusive(goodies[_pos-1].height * 2,canvas.height - goodies[_pos-1].height * 2);
-        goodies[_pos-1].x = _x;
-        goodies[_pos-1].y = _y;
-    }, 2000);
+ goodieInterval = setInterval(function(){
+    let _pos = goodies.push({ width: 128, height: 128 });
 
-    // BADDIES
-    baddies = [];
+    let _x = getRandomIntInclusive(canvas.width *.5, canvas.width - goodies[_pos-1].width);
+    let _y = getRandomIntInclusive(goodies[_pos-1].height * 2, canvas.height - goodies[_pos-1].height * 2);
 
-    setInterval(function(){
-        let _pos = baddies.push({ width: 32, height: 32 });
-        
-        let _x = getRandomIntInclusive(canvas.width *.5 ,canvas.width - baddies[_pos-1].width);
-        let _y = getRandomIntInclusive(baddies[_pos-1].height * 2,canvas.height - baddies[_pos-1].height * 2);
-        baddies[_pos-1].x = _x;
-        baddies[_pos-1].y = _y;
-    }, 2000);
+    goodies[_pos-1].x = _x;
+    goodies[_pos-1].y = _y;
+}, 2000);
+
+baddieInterval = setInterval(function(){
+    let _pos = baddies.push({ width: 32, height: 32 });
+
+    let _x = getRandomIntInclusive(canvas.width *.5, canvas.width - baddies[_pos-1].width);
+    let _y = getRandomIntInclusive(baddies[_pos-1].height * 2, canvas.height - baddies[_pos-1].height * 2);
+
+    baddies[_pos-1].x = _x;
+    baddies[_pos-1].y = _y;
+}, 2000);
 
     main(); //lancer la boucle
 };
@@ -96,7 +106,7 @@ const init = function () {
 const main = function () {
     goodies_speed += 0.001;
     baddies_speed += 0.001;
-    current_energy -= energy_loss_per_tick;
+current_energy -= energy_loss_per_tick / 60;
 
     if (checkFail()) {
         render("win"); //affichage gagnant vrai
@@ -156,8 +166,8 @@ const main = function () {
 /* OBJETS GLOBAUX */
 const player = {
     speed : 5, // mouvement en pixels par tick
-    width: 32,
-    height: 32
+    width: 24,
+    height: 24
 };
 
 // Variables de vitesse
@@ -222,9 +232,9 @@ const render = function (s) {
                 (canvas.height - winImage.height)/2 + 100);
     }
     else {  // sinon, afficher le jeu
-        if (bgImage.complete) {
+        if (bgImage.complete && bgImage.naturalWidth > 0) {
             ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
-        }
+}
         if (playerImage.complete) {
             ctx.drawImage(playerImage, player.x, player.y);
         }
@@ -241,7 +251,7 @@ const render = function (s) {
         }
     
         //Label
-        ctx.fillStyle = "rgb(255, 255, 255)";
+        ctx.fillStyle = "rgb(78, 4, 87)";
         ctx.font = "14px monospace"; //peut être une fonte CSS
         ctx.fillText("Energie restants : " + Math.round(current_energy), 32, 32);
         ctx.fillText("Poisson Consumés : " + Math.round(goodies_number), 32, 64);
@@ -282,19 +292,37 @@ const checkFail = function () {
     return false;
 };
 
-//Affiche message
-const afficheMessage = function (msg) {
-        panneauMessage.innerText = msg;
-};
+// Jouer encore
+replayBtn.addEventListener("click", function(e) {
 
-//Jouer encore
-replayBtn.addEventListener("click", function() {
+    e.preventDefault();
+
+    // Cacher l'écran gagnant
     victorybg.style.opacity = "0";
-    victorybg.style.pointerEvents="none";
-    afficheMessage("");
+    victorybg.style.pointerEvents = "none";
+
+    // Réinitialiser les variables
     current_energy = 100;
+    goodies_number = 0;
+
+    goodies = [];
+    baddies = [];
+
+    goodies_speed = 2;
+    baddies_speed = 2;
+
+    vX = 0;
+    vY = 0;
+
+    // Réinitialiser le joueur
+    player.x = canvas.width * .3;
+    player.y = (canvas.height - player.height) / 2;
+
+    // Arrêter les anciens intervalles
+    clearInterval(goodieInterval);
+    clearInterval(baddieInterval);
+
+    // Recommencer
+    init();
+
 });
-
-//Lancer le jeu
-init();
-
