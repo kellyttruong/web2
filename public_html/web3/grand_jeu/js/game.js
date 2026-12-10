@@ -37,7 +37,7 @@ let baddies = [];
 /* SPRITES */
 // Image d'arrière-plan
 let bgImage = new Image();
-bgImage.src = "img/game/tempbg.png";
+bgImage.src = "img/game/bg.png";
 let bgX = 0;
 let bgSpeed = 1;
 
@@ -63,7 +63,7 @@ goodyImage.src = "img/game/etoile.png";
 
 // Image des baddies
 let baddieImage = new Image();
-baddieImage.src = "img/game/spritesheet.png";
+baddieImage.src = "img/game/oiseau.png";
 
 let goodyImages = [
     goodyImage,
@@ -129,7 +129,7 @@ goodieInterval = setInterval(function(){
 baddieInterval = setInterval(function(){
 let _pos = baddies.push({
     width: 128,
-    height: 128,
+    height:128,
     currentFrame: 0,
     frameTimer: 0
 });
