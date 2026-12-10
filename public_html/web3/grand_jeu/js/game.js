@@ -22,7 +22,7 @@ let rejouerSon = document.getElementById("rejouerSon");
 
 /* VARIABLES */
 let current_energy = 100;
-let energy_loss_per_tick = 0.1;
+let energy_loss_per_tick = 1;
 let energy_gain_per_goodie = 20;
 let energy_loss_per_baddie = 30;
 let goodies_speed = 2;
@@ -38,6 +38,8 @@ let baddies = [];
 // Image d'arrière-plan
 let bgImage = new Image();
 bgImage.src = "img/game/tempbg.png";
+let bgX = 0;
+let bgSpeed = 1;
 
 // Estampe gagnant
 let winImage = new Image();
@@ -47,13 +49,13 @@ winImage.src = ""
 let playerImage = new Image();
 playerImage.src = "img/game/chatblancvole.png";
 
-// // Image des goodies
-// let goodyImage2 = new Image();
-// goodyImage.src = "img/game/potiondeinvincibilite.png";
+// Image des goodies
+let goodyImage2 = new Image();
+goodyImage2.src = "img/game/potiondeinvincibilite.png";
 
-// // Image des goodies
-// let goodyImage1 = new Image();
-// goodyImage.src = "img/game/potiondesoin.png";
+// Image des goodies
+let goodyImage1 = new Image();
+goodyImage1.src = "img/game/potiondesoin.png";
 
 // Image des goodies
 let goodyImage = new Image();
@@ -61,7 +63,17 @@ goodyImage.src = "img/game/etoile.png";
 
 // Image des baddies
 let baddieImage = new Image();
-baddieImage.src = "";
+baddieImage.src = "img/game/spritesheet.png";
+
+let goodyImages = [
+    goodyImage,
+    goodyImage1,
+    goodyImage2
+];
+
+let baddieFrameWidth = 128;
+let baddieFrameHeight = 128;
+let baddieFrameCount = 4;
 
 function getRandomIntInclusive(min, max) {
   const minCeiled = Math.ceil(min);
@@ -78,21 +90,52 @@ const init = function () {
     // GOODIES
     goodies = [];
 
- goodieInterval = setInterval(function(){
-    let _pos = goodies.push({ width: 128, height: 128 });
+goodieInterval = setInterval(function(){
 
-    let _x = getRandomIntInclusive(canvas.width *.5, canvas.width - goodies[_pos-1].width);
-    let _y = getRandomIntInclusive(goodies[_pos-1].height * 2, canvas.height - goodies[_pos-1].height * 2);
+    let random = Math.random();
+    let selectedImage;
+
+    if (random < 0.7) {
+        selectedImage = goodyImage;
+    }
+    else if (random < 0.8) {
+        selectedImage = goodyImage1;
+    }
+    else {
+        selectedImage = goodyImage2;
+    }
+
+    let _pos = goodies.push({
+        width: 64,
+        height: 64,
+        image: selectedImage
+    });
+
+    let _x = getRandomIntInclusive(
+        canvas.width * .5,
+        canvas.width - goodies[_pos-1].width
+    );
+
+    let _y = getRandomIntInclusive(
+        goodies[_pos-1].height * 2,
+        canvas.height - goodies[_pos-1].height * 2
+    );
 
     goodies[_pos-1].x = _x;
     goodies[_pos-1].y = _y;
+
 }, 2000);
 
 baddieInterval = setInterval(function(){
-    let _pos = baddies.push({ width: 32, height: 32 });
+let _pos = baddies.push({
+    width: 128,
+    height: 128,
+    currentFrame: 0,
+    frameTimer: 0
+});
 
-    let _x = getRandomIntInclusive(canvas.width *.5, canvas.width - baddies[_pos-1].width);
-    let _y = getRandomIntInclusive(baddies[_pos-1].height * 2, canvas.height - baddies[_pos-1].height * 2);
+let _x = canvas.width;
+let _y = getRandomIntInclusive(baddies[_pos-1].height * 2, canvas.height - baddies[_pos-1].height * 2);
 
     baddies[_pos-1].x = _x;
     baddies[_pos-1].y = _y;
@@ -140,14 +183,29 @@ current_energy -= energy_loss_per_tick / 60;
             }
         }
 
-        // BADDIES
-        baddies.forEach((element, index, array) => {
-            element.x -= baddies_speed;
+      // BADDIES
+baddies.forEach((element, index, array) => {
 
-            if (element.x <= 0){
-                array.splice(index,1);
-            }
-        });
+    // Move baddie
+    element.x -= baddies_speed;
+
+    // Animate sprite
+    element.frameTimer++;
+
+    if (element.frameTimer >= 8) {
+        element.currentFrame++;
+
+        if (element.currentFrame >= baddieFrameCount) {
+            element.currentFrame = 0;
+        }
+
+        element.frameTimer = 0;
+    }
+
+    if (element.x <= 0) {
+        array.splice(index, 1);
+    }
+});
         //vérifier les collisions
         for (let i in baddies) {
             if (checkCollision(player,baddies[i])) {
@@ -165,9 +223,14 @@ current_energy -= energy_loss_per_tick / 60;
 
 /* OBJETS GLOBAUX */
 const player = {
-    speed : 5, // mouvement en pixels par tick
-    width: 24,
-    height: 24
+    speed: 5,
+    width: 0,
+    height: 0
+};
+
+playerImage.onload = function() {
+    player.width = playerImage.naturalWidth;
+    player.height = playerImage.naturalHeight;
 };
 
 // Variables de vitesse
@@ -233,25 +296,50 @@ const render = function (s) {
     }
     else {  // sinon, afficher le jeu
         if (bgImage.complete && bgImage.naturalWidth > 0) {
-            ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+        drawBackground();
 }
-        if (playerImage.complete) {
-            ctx.drawImage(playerImage, player.x, player.y);
-        }
+if (playerImage.complete && playerImage.naturalWidth > 0) {
+    ctx.drawImage(
+        playerImage,
+        player.x,
+        player.y
+    );
+}
         if (goodyImage.complete) {
             for (let i in goodies) {
-                ctx.drawImage(goodyImage, goodies[i].x, goodies[i].y);
+                ctx.drawImage(
+                    goodies[i].image,
+                    goodies[i].x,
+                    goodies[i].y,
+                    goodies[i].width,
+                    goodies[i].height
+);
             }
         }
-        // BADDIES
-        if (baddieImage.complete) {
-            for (let i in baddies) {
-                ctx.drawImage(baddieImage, baddies[i].x, baddies[i].y);
-            }
-        }
+if (baddieImage.complete && baddieImage.naturalWidth > 0) {
+
+    for (let i in baddies) {
+
+        let sourceX = baddies[i].currentFrame * baddieFrameWidth;
+
+        ctx.drawImage(
+            baddieImage,
+
+            sourceX,  // Position X in sprite sheet
+            0,        // Position Y in sprite sheet
+            baddieFrameWidth,
+            baddieFrameHeight,
+
+            baddies[i].x,
+            baddies[i].y,
+            baddies[i].width,
+            baddies[i].height
+        );
+    }
+}
     
         //Label
-        ctx.fillStyle = "rgb(78, 4, 87)";
+        ctx.fillStyle = "rgb(219, 226, 123)";
         ctx.font = "14px monospace"; //peut être une fonte CSS
         ctx.fillText("Energie restants : " + Math.round(current_energy), 32, 32);
         ctx.fillText("Poisson Consumés : " + Math.round(goodies_number), 32, 64);
@@ -259,6 +347,20 @@ const render = function (s) {
 };
 
 /* AUTRES FONCTIONS */
+
+const drawBackground = function () {
+
+    bgX -= bgSpeed;
+
+    if (bgX <= -canvas.width) {
+        bgX = 0;
+    }
+
+    ctx.drawImage(bgImage, bgX, 0, canvas.width, canvas.height);
+    ctx.drawImage(bgImage, bgX + canvas.width, 0, canvas.width, canvas.height);
+
+};
+
 //Fonction générique pour vérifier les collisions
 const checkCollision = function (obj1,obj2) {
     return (obj1.x < (obj2.x + obj2.width) &&
