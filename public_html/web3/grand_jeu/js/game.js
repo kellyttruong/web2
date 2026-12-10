@@ -37,7 +37,7 @@ let baddies = [];
 /* SPRITES */
 // Image d'arrière-plan
 let bgImage = new Image();
-bgImage.src = "";
+bgImage.src = "img/game/tempbg.png";
 
 // Estampe gagnant
 let winImage = new Image();
