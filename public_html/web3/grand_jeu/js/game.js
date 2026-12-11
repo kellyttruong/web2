@@ -34,6 +34,8 @@ let goodieInterval;
 let baddieInterval;
 let baddies = [];
 
+let invincible = false;
+
 
 /* SPRITES */
 // Image d'arrière-plan
@@ -115,10 +117,10 @@ const init = function () {
 goodieInterval = setInterval(function(){
     let random = Math.random();
     let selectedImage;
-        if (random <0.7) {
+        if (random <0.5) {
             selectedImage = goodyImage;
         }
-        else if (random <0.8){
+        else if (random <0.7){
              selectedImage = goodyImage1;
         }
         else {
@@ -128,7 +130,8 @@ goodieInterval = setInterval(function(){
 let newGoody = {
     width: 64,
     height: 64,
-    image:selectedImage
+    image:selectedImage,
+    type: selectedImage === goodyImage ? "score" : (selectedImage === goodyImage1 ? "soin" : "invincibilite")
 };
 
 goodies.push(newGoody);
@@ -146,7 +149,7 @@ goodies.push(newGoody);
     goodies[goodies.length-1].x = _x;
     goodies[goodies.length-1].y = _y;
 
-}, 1800);
+}, 1700);
 
 baddieInterval = setInterval(function(){
 let newBaddie = {
@@ -163,7 +166,7 @@ baddies.push(newBaddie);
 
     baddies[baddies.length-1].x = _x;
     baddies[baddies.length-1].y = _y;
-}, 2500);
+}, 2200);
 
 main(); //lancer la boucle
 };
@@ -173,7 +176,10 @@ main(); //lancer la boucle
 const main = function () {
     goodies_speed += 0.001;
     baddies_speed += 0.001;
+
+    if (invincible == false) {
     current_energy -= energy_loss_per_tick / 60;
+    }
 
     if (checkFail()) {
         render("win"); //affichage gagnant vrai
@@ -198,25 +204,39 @@ const main = function () {
             }
         });
 
-        //vérifier les collisions
-        for (let i in goodies) {
-            if (checkCollision(player,goodies[i])) {
+// vérifier les collisions
+for (let i in goodies) {
+
+        if (checkCollision(player, {
+            x: goodies[i].x +20,
+            y: goodies[i].y + 40,
+            width: 88,
+            height: 68
+            })) {
 
         // ENERGIE GOODIE
+        if (goodies[i].type == "soin") {
+            current_energy += energy_gain_per_goodie;
+        }
+
+        // INVINCIBILITE GOODIE
+        else if (goodies[i].type == "invincibilite") {
+            invincible = true;
+
+            setTimeout(function() {
+                invincible = false;
+            }, 10000);
+        }
+
+        // ETOILE GOODIE
+        else {
             goodies_number++;
-                goodies.splice(i,1);
-            }
-                else if (goodies[i].type =="soin") {
-                    current_energy += energy_gain_per_soin;
-                    goodies_number++;
-                    goodies.splice(i,1);
-                }
-                else if (goodies[i].type =="invincibilite") {
-                    current_energy += energy_gain_per_invincibilite;
-                    goodies_number++;
-                    goodies.splice(i,1);
-                }
-            }
+        }
+
+        goodies.splice(i,1);
+        break;
+    }
+}
 
     // BADDIES
     baddies.forEach((element, index, array) => {
@@ -244,10 +264,18 @@ const main = function () {
 
 //vérifier les collisions
     for (let i in baddies) {
-        if (checkCollision(player,baddies[i])) {
+
+        if (checkCollision(player, {
+            x: baddies[i].x +20,
+            y: baddies[i].y + 40,
+            width: 88,
+            height: 68
+            })) {
 
             // ENERGY BADDIE
+            if (invincible == false) {
                 current_energy-=energy_loss_per_baddie;
+            }
                 baddies.splice(i,1);
             }
         }
