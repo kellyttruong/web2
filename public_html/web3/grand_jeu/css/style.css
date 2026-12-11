@@ -1,12 +1,44 @@
-
-
-h1 {
-    font-family: pixelify-sans;
-}
-
 body { 
 margin: 0px; 
 overflow: hidden; 
+}
+
+/* cliquer pour commencer le jeu */
+#loading {
+    position: fixed;
+    inset: 0;
+    background-color: #000000;
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    grid-auto-flow: column;
+    z-index: 1000;
+}
+
+#commencer {
+    background-color: rgb(138, 137, 137);
+    font-size: 2rem;
+    justify-content: center;
+    margin:2rem;
+    cursor: pointer;
+    font-family: TrenchSlab-Regular;
+}
+
+#commencer:hover {
+    background-color: rgb(232, 229, 229);
+}
+
+#loading.cache {
+    pointer-events: none;
+    transform: translateY(-100%);
+    transition: transform 0.9s ease;
+}
+
+h2 {
+    color: rgb(255, 255, 255);
+    font-size: 3rem;
+    font-family: TrenchSlab-Regular;
 }
 
 .arrow { 
@@ -35,6 +67,7 @@ height: 100%;
 right:0px; 
 height: 100%; 
 }
+
 
 #replay {
     align-items: center;

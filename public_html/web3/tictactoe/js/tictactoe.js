@@ -1,300 +1,195 @@
-/* PLATEFORME DE JEU */
-// Créer le canvas
-const canvas = document.createElement("canvas");
-const ctx = canvas.getContext("2d");
-canvas.width = document.documentElement.clientWidth;
-canvas.height = document.documentElement.clientHeight;
-document.querySelector("#gameBox").appendChild(canvas);
+let cases = document.querySelectorAll(".case");
 let replayBtn = document.querySelector("#replay");
 let panneauMessage = document.querySelector("#message");
-let victorybg = document.querySelector(".win");
-const chat = document.querySelector(".chat");
-const boitegagnant = document.querySelector(".boitegagnant");
+let pouletcrisp = document.querySelector("#poulet-crisp");
+let fritecrisp = document.querySelector("#frite-crisp");
+let lost = document.querySelector("#lost");
+let win = document.querySelector("#win");
 
 
-
-// sons
-let joue = false;
-let beat = document.getElementById("beat");
-let son1 = document.getElementById("poisson");
-let son2 = document.getElementById("whale");
-let rejouerSon = document.getElementById("rejouerSon");
-
-/* VARIABLES */
-let current_energy = 100;
-let energy_loss_per_tick = 0.1;
-let energy_gain_per_goodie = 20;
-let energy_loss_per_baddie = 30;
-let goodies_speed = 2;
-let baddies_speed = 2;
-
-let goodies_number = 0;
+// Variables de lâ€™app
+let joueurX = true; //premier joueur X
+let gagnant = ''; //pas encore de gagnant
+    
+const patrons = [ //les patrons gagnants
+    [0, 1, 2],
+    [0, 3, 6],
+    [0, 4, 8],
+    [1, 4, 7],
+    [2, 5, 8],
+    [2, 4, 6],
+    [3, 4, 5],
+    [6, 7, 8]
+];
 
 
-/* SPRITES */
-// Image d'arrière-plan
-let bgImage = new Image();
-bgImage.src = "images/background1.png";
+// Fonctions
 
-// Estampe gagnant
-let winImage = new Image();
-winImage.src = "images/tuPerds1.png";
-
-// Image du joueur
-let playerImage = new Image();
-playerImage.src = "img/game/chatblancvole.png";
-
-// Image des goodies
-let goodyImage = new Image();
-goodyImage.src = "img/game/etoile.png";
-
-// Image des baddies
-let baddieImage = new Image();
-baddieImage.src = "images/baddie.png";
-
-function getRandomIntInclusive(min, max) {
-  const minCeiled = Math.ceil(min);
-  const maxFloored = Math.floor(max);
-  return Math.floor(Math.random() * (maxFloored - minCeiled + 1) + minCeiled);
+//Principale Ã©vÃ©nement click des cases
+for (let boite of cases) {
+    boite.active = true;
+    boite.addEventListener("click",function () {
+        
+        if (boite.active) {
+            if (joueurX) { //tour du joueur X
+                boite.classList.add("caseX");
+                boite.style.backgroundImage = "url('./img/fried_chicken.svg')";
+                boite.innerText = "X";
+                pouletcrisp.currentTime = 0;
+                pouletcrisp.play();
+                joueurX = false;
+            }
+            else { //tour du jour O
+                boite.classList.add("case0");
+                boite.style.backgroundImage = "url('./img/fries.svg')";
+                boite.innerText = "O";
+                fritecrisp.currentTime = 0;
+                fritecrisp.play();
+                joueurX = true;
+            }
+            boite.active = false;
+            valide();
+        }
+     });
 }
 
-/* ÉTAT INITIAL : INIT */
-const init = function () {
-    //Mettre le joueur au centre
-    player.x = canvas.width * .3;
-    player.y = (canvas.height - player.height) / 2;
+// Valide lâ€™Ã©tat du jeu: gagnant ou nulle
+const valide = function () {
+    if ([...cases].every((boite)  => boite.active === false)) { //toutes les cases sont inactives
+        afficheMessage("Aucun gagnant. Les croustilles brulent :(");
 
-    // GOODIES
-    goodies = [];
+    for (let boite of cases) {
+        if (boite.innerText === "X") {
+            boite.style.backgroundImage = "url('./img/fried_chicken_burnt.svg')"; //quand le jeu est nul
+            lost.currentTime = 0;
+        }
+        else if (boite.innerText === "O") {
+            boite.style.backgroundImage = "url('./img/fries_burnt.svg')"; //quand le jeu est nul
+            lost.currentTime = 0;
 
-    setInterval(function(){
-        let _pos = goodies.push({ width: 32, height: 32 });
-        
-        let _x = getRandomIntInclusive(canvas.width *.5 ,canvas.width - goodies[_pos-1].width);
-        let _y = getRandomIntInclusive(goodies[_pos-1].height * 2,canvas.height - goodies[_pos-1].height * 2);
-        goodies[_pos-1].x = _x;
-        goodies[_pos-1].y = _y;
-    }, 2000);
-
-    // BADDIES
-    baddies = [];
-
-    setInterval(function(){
-        let _pos = baddies.push({ width: 32, height: 32 });
-        
-        let _x = getRandomIntInclusive(canvas.width *.5 ,canvas.width - baddies[_pos-1].width);
-        let _y = getRandomIntInclusive(baddies[_pos-1].height * 2,canvas.height - baddies[_pos-1].height * 2);
-        baddies[_pos-1].x = _x;
-        baddies[_pos-1].y = _y;
-    }, 2000);
-
-    main(); //lancer la boucle
-};
-
-/* BOUCLE PRINCIPALE : MAIN */
-// dessiner les éléments
-const main = function () {
-    goodies_speed += 0.001;
-    baddies_speed += 0.001;
-    current_energy -= energy_loss_per_tick;
-
-    if (checkFail()) {
-        render("win"); //affichage gagnant vrai
+        }   lost.play();
+            son.pause();
+            joue = false
     }
-    else {
-        //Pas encore gagné, jouer le jeu
-        //déplacer le joueur
-        if (player.y > 0 && player.y < canvas.height - player.height) {
-            player.y += vY
-        }
-        else {
-            player.y -= vY;
-            vY = -vY; //bounce
-        }
-        // GOODIES
-        goodies.forEach((element, index, array) => {
-            element.x -= goodies_speed;
+}
+//Sinon valide gagnant
+    else { 
+        for (let patron of patrons) {  //boucle des patrons gagnants
+            let val1 = cases[patron[0]].innerText;  //les valeurs des positions du patron
+            let val2 = cases[patron[1]].innerText;
+            let val3 = cases[patron[2]].innerText;
 
-            if (element.x <= 0){
-                array.splice(index,1);
-            }
-        });
-        //vérifier les collisions
-        for (let i in goodies) {
-            if (checkCollision(player,goodies[i])) {
-                // ENERGY
-                current_energy += energy_gain_per_goodie;
-                son1.play();
-                goodies_number++;
-                goodies.splice(i,1);
-            }
-        }
+            if (val1 &&
+                val1 === val2 &&
+                val1 === val3) {  //nous avons on gagnant
+                
+// Surligne les 3 cases gagnantes
+                cases[patron[0]].classList.add("gagnant");
+                cases[patron[1]].classList.add("gagnant");
+                cases[patron[2]].classList.add("gagnant");
 
-        // BADDIES
-        baddies.forEach((element, index, array) => {
-            element.x -= baddies_speed;
+                    if (val1 === "X") {
+                        afficheMessage(`POULET COMME PLAT!!`);
+                        win.currentTime = 0;
+                        
+                    }
+                    else {
+                        afficheMessage(`POUTINE POUTINE??????!!`);
+                        win.currentTime = 0;
+                        // win.play();
+                        // son.pause();
+                    }
+                    win.play();
+                    son.pause();
+                    joue = false;
+                    
 
-            if (element.x <= 0){
-                array.splice(index,1);
-            }
-        });
-        //vérifier les collisions
-        for (let i in baddies) {
-            if (checkCollision(player,baddies[i])) {
-                // ENERGY
-                current_energy-=energy_loss_per_baddie;
-                son2.play();
-                baddies.splice(i,1);
+
+                for (let boite of cases) {
+                    boite.active = false;
+                }
             }
         }
-
-        render();
-        window.requestAnimationFrame(main);
     }
 };
 
-/* OBJETS GLOBAUX */
-const player = {
-    speed : 5, // mouvement en pixels par tick
-    width: 32,
-    height: 32
-};
+//Preview pour voir le tour de chaque jour
+    for (let boite of cases) {
 
-// Variables de vitesse
-let vX = 0;
-let vY = 0;
+        boite.addEventListener("mouseenter", function () {
 
-/* CONTRÔLES */
-// Gérer les commandes tactiles
-addEventListener("touchstart", function (e) {
-    let playerTouchY = e.touches[0].clientY;
-    let hScreen = screen.height;
+            if (!boite.active) return;
 
-    if (playerTouchY > hScreen*.5) {
-       vY = player.speed;
-    }
-    else {
-        vY = -player.speed;
-    }
-}, false);
-
-
-addEventListener("touchend", function (e) {
-       vY = 0;
-}, false);
-
-// Gérer les commandes du clavier
-addEventListener("keydown", function (e) {
-    //Touches
-    if (e.key == "ArrowUp") { // FLECHE HAUT
-        vX = 0;
-        vY = -player.speed;
-    }
-    if (e.key == "ArrowDown") { // FLECHE BAS
-        vX = 0;
-        vY = player.speed;
-    }
-}, false);
-
-// Detecting when you let go of keyoard
-addEventListener("keyup", function (e) {
-    if (e.key == "ArrowUp") { // FLECHE HAUT
-        vY = 0;
-    }
-    if (e.key == "ArrowDown") { // FLECHE BAS
-        vY = 0;
-    }
-}, false);
-
-// variable pour contenir les goddies, un array
-let goodies = []; 
-
-/* AFFICHAGE : RENDER */
-const render = function (s) {
-    //Nettoyer l’écran/canvas sur chaque tic
-    ctx.clearRect(0,0,canvas.width, canvas.height);
-
-    if (s == "win") {  // statut: on a gagné, afficher le cadre gagnant
-        if (winImage.complete) {
+            if (joueurX) {
+            boite.classList.add("previewX");}
+            
+            else {
+                boite.classList.add("previewO");
 
         }
-        ctx.fillText("Poisson Consumés : " + Math.round(goodies_number), (canvas.width - winImage.width)/2,
-                (canvas.height - winImage.height)/2 + 100);
-    }
-    else {  // sinon, afficher le jeu
-        if (bgImage.complete) {
-            ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
-        }
-        if (playerImage.complete) {
-            ctx.drawImage(playerImage, player.x, player.y);
-        }
-        if (goodyImage.complete) {
-            for (let i in goodies) {
-                ctx.drawImage(goodyImage, goodies[i].x, goodies[i].y);
-            }
-        }
-        // BADDIES
-        if (baddieImage.complete) {
-            for (let i in baddies) {
-                ctx.drawImage(baddieImage, baddies[i].x, baddies[i].y);
-            }
-        }
-    
-        //Label
-        ctx.fillStyle = "rgb(255, 255, 255)";
-        ctx.font = "14px monospace"; //peut être une fonte CSS
-        ctx.fillText("Energie restants : " + Math.round(current_energy), 32, 32);
-        ctx.fillText("Poisson Consumés : " + Math.round(goodies_number), 32, 64);
+    });
+
+    boite.addEventListener("mouseleave", function () {
+        boite.classList.remove("previewX");
+        boite.classList.remove("previewO");
+    });
+}
+
+
+//Vide les cases pour rejouer
+const videCases = function () {
+    for (let boite of cases) {
+        boite.innerText = '';
+        boite.classList.remove("caseX");
+        boite.classList.remove("case0");
+        boite.style.backgroundImage = "none";
+        boite.classList.remove("gagnant");
     }
 };
 
-/* AUTRES FONCTIONS */
-//Fonction générique pour vérifier les collisions
-const checkCollision = function (obj1,obj2) {
-    return (obj1.x < (obj2.x + obj2.width) &&
-        (obj1.x + obj1.width) > obj2.x &&
-        obj1.y < (obj2.y + obj2.height) &&
-        (obj1.y + obj1.height) > obj2.y
-    );
-};
-
-//Vérifiez si nous avons gagné
-const checkFail = function () {
-    if (current_energy <= 0){
-        victorybg.style.opacity = "1";
-        victorybg.style.pointerEvents="auto";
-
-        boitegagnant.animate(
-            [
-                // Start position (above the final spot)
-                { transform: 'translateY(-100px)', opacity: 0 },
-                // End position (normal spot)
-                { transform: 'translateY(0px)', opacity: 1 }
-            ],
-            {
-                duration: 500, // duration in milliseconds
-                easing: 'ease-out',
-                fill: 'forwards' // keeps the final state
-            }
-        );
-        return true;
-    }
-    return false;
-};
-
-//Affiche message
+//Affiche message du gagnant
 const afficheMessage = function (msg) {
         panneauMessage.innerText = msg;
+        document.querySelector("#boite-message").style.display = "flex";
 };
 
 //Jouer encore
 replayBtn.addEventListener("click", function() {
-    victorybg.style.opacity = "0";
-    victorybg.style.pointerEvents="none";
-    afficheMessage("");
-    current_energy = 100;
+    videCases();
+    panneauMessage.innerText = "";
+    document.querySelector("#boite-message").style.display = "none";
+    joueurX = true;
+
+    for (let boite of cases) {
+        boite.active = true;
+    }
+    // bg song 
+    if (!joue){
+        son.play();
+        joue = true;
+    }
+
+
 });
 
-//Lancer le jeu
-init();
+//Page pour commencer le jeu
+const loading = document.getElementById("loading");
+const commencer = document.getElementById("commencer");
 
+commencer.addEventListener("click", function() {
+    loading.classList.add("cache");
+
+    // bg song 
+    if (!joue){
+        son.play();
+        joue = true;
+    }
+});
+
+// bg song 
+let joue = false;
+let son = document.getElementById("son");
+son.oncanplay = function () {
+    son.loop = true;
+    son.volume = 0.2;
+}
