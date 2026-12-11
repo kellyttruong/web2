@@ -146,7 +146,7 @@ goodies.push(newGoody);
     goodies[goodies.length-1].x = _x;
     goodies[goodies.length-1].y = _y;
 
-}, 2000);
+}, 1800);
 
 baddieInterval = setInterval(function(){
 let newBaddie = {
@@ -158,12 +158,12 @@ let newBaddie = {
 
 baddies.push(newBaddie);
 
-let _x = canvas.width;
-let _y = getRandomIntInclusive(baddies[baddies.length-1].height * 2, canvas.height - baddies[baddies.length-1].height * 2);
+    let _x = canvas.width;
+    let _y = getRandomIntInclusive(baddies[baddies.length-1].height * 2, canvas.height - baddies[baddies.length-1].height * 2);
 
     baddies[baddies.length-1].x = _x;
     baddies[baddies.length-1].y = _y;
-}, 2000);
+}, 2500);
 
 main(); //lancer la boucle
 };
@@ -448,10 +448,11 @@ const checkFail = function () {
 };
 
 
-commencer.addEventListener("click", function() {
+commencer.addEventListener("click", function(e) {
+    e.preventDefault();
     loading.classList.add("cache");
-        init();
-    });
+    init();
+});
 
  // Jouer encore
 replayBtn.addEventListener("click", function(e) {
