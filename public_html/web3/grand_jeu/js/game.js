@@ -6,9 +6,7 @@ canvas.width = document.documentElement.clientWidth;
 canvas.height = document.documentElement.clientHeight;
 document.querySelector("#gameBox").appendChild(canvas);
 let replayBtn = document.querySelector("#replay");
-let panneauMessage = document.querySelector("#message");
 let victorybg = document.querySelector(".win");
-const chat = document.querySelector(".chat");
 // const boitegagnant = document.querySelector(".boitegagnant");
 let loading = document.querySelector("#loading");
 let commencer = document.querySelector("#commencer");
@@ -17,10 +15,12 @@ let winText = document.querySelector("#winText");
 
 // Sons
 let joue = false;
-let beat = document.getElementById("beat");
-let son1 = document.getElementById("poisson");
-let son2 = document.getElementById("whale");
-let rejouerSon = document.getElementById("rejouerSon");
+let score = document.getElementById("score");
+let etoile = document.getElementById("etoile");
+let meow = document.getElementById("meow");
+let soin = document.getElementById("soin");
+let invicible = document.getElementById("invicible");
+let fond = document.getElementById("fond");
 
 /* VARIABLES */
 let current_energy = 100;
@@ -33,7 +33,6 @@ let goodies_number = 0;
 let goodieInterval;
 let baddieInterval;
 let baddies = [];
-
 let invincible = false;
 
 
@@ -43,10 +42,10 @@ let bgImage = new Image();
 bgImage.src = "img/game/bg1.png";
 let bgX = 0;
 let bgSpeed = 1;
-
-// Estampe gagnant
-let winImage = new Image();
-winImage.src = ""
+// Image des baddies
+let baddieFrameWidth = 128;
+let baddieFrameHeight = 128;
+let baddieFrameCount = 4;
 
 // Image du joueur
 let playerImage = new Image();
@@ -76,21 +75,17 @@ goodyImage.src = "img/game/etoile.png";
 let baddieImage = new Image();
 baddieImage.src = "img/game/oiseau.png";
 
+//ARRAYS
 let goodyImages = [
     goodyImage,
     goodyImage1,
     goodyImage2
 ];
-
 let playerImages = [
     playerImage,
     playerImage1,
     playerImage2
 ];
-
-let baddieFrameWidth = 128;
-let baddieFrameHeight = 128;
-let baddieFrameCount = 4;
 
 function getRandomIntInclusive(min, max) {
 const minCeiled = Math.ceil(min);
@@ -182,8 +177,9 @@ const main = function () {
     }
 
     if (checkFail()) {
-        render("win"); //affichage gagnant vrai
-    }
+            score.play();
+            fond.pause();
+            joue = false }
     else {
         //Pas encore gagné, jouer le jeu
         //déplacer le joueur
@@ -217,6 +213,7 @@ for (let i in goodies) {
         // ENERGIE GOODIE
         if (goodies[i].type == "soin") {
             current_energy += energy_gain_per_goodie;
+            soin.play();
         }
 
         // INVINCIBILITE GOODIE
@@ -225,12 +222,16 @@ for (let i in goodies) {
 
             setTimeout(function() {
                 invincible = false;
-            }, 10000);
+            }, 5000);
+
+            invicible.play();
         }
 
         // ETOILE GOODIE
         else {
+
             goodies_number++;
+            etoile.play();
         }
 
         goodies.splice(i,1);
@@ -276,6 +277,9 @@ for (let i in goodies) {
             if (invincible == false) {
                 current_energy-=energy_loss_per_baddie;
             }
+            meow.play();
+            joue = true;
+
                 baddies.splice(i,1);
             }
         }
@@ -413,12 +417,11 @@ if (baddieImage.complete && baddieImage.naturalWidth > 0) {
         
         //Label
         ctx.fillStyle = "rgb(219, 226, 123)";
-        ctx.font = "14px monospace"; //peut être une fonte CSS
+        ctx.font = "20px 'vcr', monospace";
         ctx.fillText("Energie restants : " + Math.round(current_energy), 32, 32);
         ctx.fillText("Etoile Consumées : " + Math.round(goodies_number), 32, 64);
         }
     
-
 /* AUTRES FONCTIONS */
 
 const drawBackground = function () {
@@ -431,7 +434,6 @@ const drawBackground = function () {
 
     ctx.drawImage(bgImage, bgX, 0, canvas.width, canvas.height);
     ctx.drawImage(bgImage, bgX + canvas.width, 0, canvas.width, canvas.height);
-
 };
 
 //Fonction générique pour vérifier les collisions
@@ -470,23 +472,24 @@ const checkFail = function () {
             //     }
             // );
         return true;
+        
     }
     return false;
 
 };
 
-
+// CLIQUER POUR LANCER LE JEU
 commencer.addEventListener("click", function(e) {
     e.preventDefault();
     loading.classList.add("cache");
     init();
 });
 
- // Jouer encore
+ // REJOUER
 replayBtn.addEventListener("click", function(e) {
 e.preventDefault();
 
-// Cacher l'écran gagnant
+// END SCREEN
     victorybg.style.opacity = "0";
     victorybg.style.pointerEvents = "none";
     victorybg.style.backgroundImage = "url('img/game/tempbg.png')";
@@ -505,6 +508,8 @@ e.preventDefault();
     vX = 0;
     vY = 0;
 
+    // joue = true;
+
     // Réinitialiser le joueur
     player.x = canvas.width * .3;
     player.y = (canvas.height - player.height) / 2;
@@ -515,4 +520,18 @@ e.preventDefault();
 
     init();
 
+    // REJOUER MUSIQUE DE BG 
+    fond.play();
+
+});
+commencer.addEventListener("click", function(e) {
+    e.preventDefault();
+    loading.classList.add("cache");
+
+    if (joue == false) {
+        fond.loop = true;
+        fond.volume = 0.5;
+        fond.play();
+        joue = true;
+    }
 });

@@ -5,35 +5,37 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>Grand Jeu Canvas</title>
 		<link rel="stylesheet" href="css/style.css">
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
 
 <link rel="icon" type="image/x-icon" href="img/favicon/favicon.ico">
-
-
 
 	</head>
 	<body>
 
 		<section id="loading">
+			<img id="icon" src="img/game/catLogo.png" alt="">
             <h2> Nuit Magique &#10024;</h2>
             <button id="commencer">jouer</button>
         </section>
 
 	<!-- ADD UPDATED SOUNDS -->
-		<audio id="beat">
-			<source src="sounds/beat.mp3" type="audio/mp3">
+		<audio id="fond">
+			<source src="sound/bg_musique.mp3" type="audio/mp3">
 		</audio>
-		<audio id="poisson">
-			<source src="sons/fish.mp3" type="audio/mp3">
+		<audio id="invicible">
+			<source src="sound/invincible_musique.mp3" type="audio/mp3">
 		</audio>
-		<audio id="whale">
-			<source src="sons/whale2.mp3" type="audio/mp3">
+		<audio id="score">
+			<source src="sound/score_musique.mp3" type="audio/mp3">
 		</audio>
-		<audio id="perd">
-			<source src="sounds/rejouer1.mp3" type="audio/mp3">
-    </audio>
+		<audio id="soin">
+			<source src="sound/soin_musique.mp3" type="audio/mp3">
+    	</audio>
+		<audio id="meow">
+			<source src="sound/meow.mp3" type="audio/mp3">
+		</audio>
+		<audio id="etoile">
+			<source src="sound/etoilebruit.mp3" type="audio/mp3">
+		</audio>
 	
     <section class="hero-image">
 
@@ -45,7 +47,7 @@
 		</nav>
 		<section id="gameBox">
 		<div class="win">
-			<h1>Vous avez perdu!</h1>
+			<h1>Votre nouveau score!!</h1>
 			<p id="winText"></p>
 			<button id="replay">Rejouer</button>
 		</div>
